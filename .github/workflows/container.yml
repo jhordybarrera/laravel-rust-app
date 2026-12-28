@@ -2,7 +2,7 @@ name: Container
 
 on:
     push:
-        branches: [main, master, 0.x]
+        branches: [0.x]
         tags: ['v*']
 
 permissions:
