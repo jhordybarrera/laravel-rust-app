@@ -23,15 +23,40 @@ Laravel for Rust has extensive and thorough [documentation](https://laravel.com/
 
 ## Docker
 
-The multi-stage Docker build produces a runtime image containing the release binary, built frontend assets, and Inertia view. Pushes to `main`, `master`, or `0.x`, and version tags matching `v*`, build and publish the image to GitHub Container Registry (GHCR). The default branch also receives the `latest` tag.
+The multi-stage Docker build produces a runtime image containing the release binary, built frontend assets, and Inertia view. The container workflow builds and publishes `linux/amd64` and `linux/arm64` images to GitHub Container Registry (GHCR) on pushes to `main`, `master`, or `0.x`, and on version tags matching `v*`. The default branch also receives the `latest` tag. The included [compose.yml](./compose.yml) runs the web server, a queue worker, and PostgreSQL using `ghcr.io/jhordybarrera/laravel-rust-app:main`; Docker selects the image matching the host architecture.
 
-Pull the image with:
+Create `.env.uat` or `.env.prod` in the project directory. Keep these files private and provide the application and database settings, for example:
 
-```sh
-docker pull ghcr.io/<owner>/<repository>:latest
+```dotenv
+APP_ENV=staging
+APP_DEBUG=false
+APP_KEY=base64:replace-with-your-app-key
+DATABASE_URL=postgres://laravel:replace-with-your-password@db:5432/laravel
+POSTGRES_DB=laravel
+POSTGRES_USER=laravel
+POSTGRES_PASSWORD=replace-with-your-password
 ```
 
-Provide `APP_KEY`, `DATABASE_URL`, and any other environment-specific settings when running the container. The application listens on port `8000`; persist or mount `storage` when using SQLite or local file storage. Do not put secrets in the image.
+Use `APP_ENV=production` in `.env.prod`. URL-encode special characters in the database password when placing it in `DATABASE_URL`.
+
+Start with the selected environment file:
+
+```sh
+APP_ENV_FILE=.env.uat docker compose --env-file .env.uat pull
+APP_ENV_FILE=.env.uat docker compose --env-file .env.uat up -d
+# or
+APP_ENV_FILE=.env.prod docker compose --env-file .env.prod pull
+APP_ENV_FILE=.env.prod docker compose --env-file .env.prod up -d
+```
+
+The web server is available on port `8000`; `storage` and PostgreSQL data persist in named volumes. Containers are named `laravel-rust-app`, `laravel-rust-queue`, and `laravel-rust-db`. These fixed names allow only one stack per Docker host and prevent scaling the queue service. Run migrations once, then inspect service logs:
+
+```sh
+APP_ENV_FILE=.env.uat docker compose --env-file .env.uat run --rm app migrate
+APP_ENV_FILE=.env.uat docker compose --env-file .env.uat logs -f app queue
+```
+
+To run another Laravel for Rust console command, replace `migrate` in the `run` command with that command. To scale queue workers, remove `container_name` from the `queue` service first. If the GHCR package is private, authenticate with `docker login ghcr.io` before starting Compose. Never commit `.env.uat` or `.env.prod` or bake secrets into the image.
 
 ## Contributing
 

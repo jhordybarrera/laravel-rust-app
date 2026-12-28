@@ -3,6 +3,8 @@
 .env
 .env.backup
 .env.production
+.env.uat
+.env.prod
 /.cargo/config.local.toml
 /.codex
 /.cursor/

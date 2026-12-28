@@ -1,0 +1,45 @@
+x-application: &application
+  image: ghcr.io/jhordybarrera/laravel-rust-app:main
+  restart: unless-stopped
+  env_file:
+    - ${APP_ENV_FILE:-.env.prod}
+  environment:
+    SERVER_HOST: 0.0.0.0
+    SERVER_PORT: 8000
+  depends_on:
+    db:
+      condition: service_healthy
+  volumes:
+    - app-storage:/app/storage
+
+services:
+  app:
+    <<: *application
+    container_name: laravel-rust-app
+    ports:
+      - "8000:8000"
+
+  queue:
+    <<: *application
+    container_name: laravel-rust-queue
+    command: ["queue:work"]
+
+  db:
+    image: postgres:18-alpine
+    container_name: laravel-rust-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-laravel}
+      POSTGRES_USER: ${POSTGRES_USER:-laravel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the selected env file}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  app-storage:
+  postgres-data:
