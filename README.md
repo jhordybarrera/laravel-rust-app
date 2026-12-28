@@ -21,6 +21,18 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
+## Docker
+
+The multi-stage Docker build produces a runtime image containing the release binary, built frontend assets, and Inertia view. Pushes to `main`, `master`, or `0.x`, and version tags matching `v*`, build and publish the image to GitHub Container Registry (GHCR). The default branch also receives the `latest` tag.
+
+Pull the image with:
+
+```sh
+docker pull ghcr.io/<owner>/<repository>:latest
+```
+
+Provide `APP_KEY`, `DATABASE_URL`, and any other environment-specific settings when running the container. The application listens on port `8000`; persist or mount `storage` when using SQLite or local file storage. Do not put secrets in the image.
+
 ## Contributing
 
 We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).

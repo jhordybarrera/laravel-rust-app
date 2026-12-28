@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.vscode
+.idea
+.cargo/config.local.toml
+node_modules
+target
+storage
+bootstrap/ssr
+public/build
+public/hot
+tests
+*.log
+.env
+.env.*
