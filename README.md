@@ -23,7 +23,7 @@ Laravel for Rust has extensive and thorough [documentation](https://laravel.com/
 
 ## Docker
 
-The multi-stage Docker build produces a runtime image containing the release binary, built frontend assets, and Inertia view. The container workflow builds and publishes `linux/amd64` and `linux/arm64` images to GitHub Container Registry (GHCR) on pushes to `main`, `master`, or `0.x`, and on version tags matching `v*`. The default branch also receives the `latest` tag. The included [compose.yml](./compose.yml) runs the web server, a queue worker, and PostgreSQL using `ghcr.io/jhordybarrera/laravel-rust-app:main`; Docker selects the image matching the host architecture.
+The multi-stage Docker build produces a runtime image containing the release binary, built frontend assets, and Inertia view. The container workflow builds `linux/amd64` and `linux/arm64` on native runners in parallel, caches Rust dependencies between builds, and publishes multi-platform images to GitHub Container Registry (GHCR) on pushes to `0.x` and on version tags matching `v*`. The default branch also receives the `latest` tag. The included [compose.yml](./compose.yml) runs the web server, a queue worker, and PostgreSQL using `ghcr.io/jhordybarrera/laravel-rust-app:0.x`; Docker selects the image matching the host architecture.
 
 Create `.env.uat` or `.env.prod` in the project directory. Keep these files private and provide the application and database settings, for example:
 
@@ -31,6 +31,7 @@ Create `.env.uat` or `.env.prod` in the project directory. Keep these files priv
 APP_ENV=staging
 APP_DEBUG=false
 APP_KEY=base64:replace-with-your-app-key
+DB_CONNECTION=postgres
 DATABASE_URL=postgres://laravel:replace-with-your-password@db:5432/laravel
 POSTGRES_DB=laravel
 POSTGRES_USER=laravel
@@ -39,7 +40,7 @@ POSTGRES_PASSWORD=replace-with-your-password
 
 Use `APP_ENV=production` in `.env.prod`. URL-encode special characters in the database password when placing it in `DATABASE_URL`.
 
-Start with the selected environment file:
+Pass the selected environment file explicitly. Compose does not fall back to `.env.prod` when `APP_ENV_FILE` is missing:
 
 ```sh
 APP_ENV_FILE=.env.uat docker compose --env-file .env.uat pull

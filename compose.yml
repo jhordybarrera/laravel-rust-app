@@ -1,8 +1,8 @@
 x-application: &application
-    image: ghcr.io/jhordybarrera/laravel-rust-app:main
+    image: ghcr.io/jhordybarrera/laravel-rust-app:0.x
     restart: unless-stopped
     env_file:
-        - ${APP_ENV_FILE:-.env.prod}
+        - ${APP_ENV_FILE:?Set APP_ENV_FILE to the selected environment file}
     environment:
         SERVER_HOST: 0.0.0.0
         SERVER_PORT: 8000
