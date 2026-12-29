@@ -1,10 +1,26 @@
-FROM rust:1.99-bookworm AS rust-builder
+FROM rust:1.99-bookworm AS rust-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential cmake perl pkg-config \
+    && cargo install cargo-chef --locked --version 0.1.71 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+FROM rust-base AS planner
+
+COPY Cargo.toml Cargo.lock ./
+COPY .cargo .cargo
+COPY build.rs ./
+COPY src ./src
+COPY database ./database
+
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM rust-base AS rust-builder
+
+COPY --from=planner /app/recipe.json recipe.json
+RUN cargo chef cook --release --recipe-path recipe.json
 
 COPY Cargo.toml Cargo.lock ./
 COPY .cargo .cargo
@@ -14,7 +30,7 @@ COPY database ./database
 
 RUN cargo build --locked --release --bin laravel-rust-app
 
-FROM node:24-bookworm-slim AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS frontend-builder
 
 WORKDIR /app
 
